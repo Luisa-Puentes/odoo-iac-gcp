@@ -1,0 +1,55 @@
+# CD de la IaC + aplicación: se ejecuta en cada push/merge a main.
+# 1) Construye la imagen de Odoo y la sube a Artifact Registry
+# 2) terraform init / validate / plan / apply con la nueva imagen
+steps:
+  - id: build-image
+    name: gcr.io/cloud-builders/docker
+    args:
+      - build
+      - -t
+      - ${_REGION}-docker.pkg.dev/$PROJECT_ID/${_AR_REPO}/odoo:$SHORT_SHA
+      - -t
+      - ${_REGION}-docker.pkg.dev/$PROJECT_ID/${_AR_REPO}/odoo:latest
+      - app
+
+  - id: push-image
+    name: gcr.io/cloud-builders/docker
+    args: ["push", "--all-tags", "${_REGION}-docker.pkg.dev/$PROJECT_ID/${_AR_REPO}/odoo"]
+
+  - id: init
+    name: hashicorp/terraform:1.9.8
+    dir: infra
+    args: ["init", "-input=false", "-backend-config=bucket=${_TF_STATE_BUCKET}"]
+
+  - id: validate
+    name: hashicorp/terraform:1.9.8
+    dir: infra
+    args: ["validate"]
+
+  - id: plan
+    name: hashicorp/terraform:1.9.8
+    dir: infra
+    args: ["plan", "-input=false", "-out=tfplan"]
+
+  - id: apply
+    name: hashicorp/terraform:1.9.8
+    dir: infra
+    args: ["apply", "-input=false", "-auto-approve", "tfplan"]
+
+  - id: outputs
+    name: hashicorp/terraform:1.9.8
+    dir: infra
+    args: ["output"]
+
+options:
+  logging: CLOUD_LOGGING_ONLY
+  env:
+    - TF_IN_AUTOMATION=true
+    - TF_VAR_project_id=$PROJECT_ID
+    - TF_VAR_region=${_REGION}
+    - TF_VAR_prefix=${_PREFIX}
+    - TF_VAR_alert_email=${_ALERT_EMAIL}
+    - TF_VAR_image=${_REGION}-docker.pkg.dev/$PROJECT_ID/${_AR_REPO}/odoo:$SHORT_SHA
+
+# La primera creación de Cloud SQL tarda ~10-15 minutos
+timeout: 3600s

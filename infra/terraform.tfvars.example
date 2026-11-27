@@ -1,0 +1,5 @@
+project_id  = "mi-proyecto-gcp"
+region      = "us-central1"
+prefix      = "odoo"
+alert_email = "correo@correo.itm.edu.co"
+image       = "us-central1-docker.pkg.dev/mi-proyecto-gcp/odoo-images/odoo:v1"

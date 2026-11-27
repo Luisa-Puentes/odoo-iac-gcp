@@ -1,0 +1,33 @@
+# CI de la IaC: se ejecuta en cada Pull Request hacia main.
+# Verifica formato, valida y muestra el plan. NO cambia la infraestructura.
+steps:
+  - id: fmt
+    name: hashicorp/terraform:1.9.8
+    args: ["fmt", "-check", "-recursive"]
+
+  - id: init
+    name: hashicorp/terraform:1.9.8
+    dir: infra
+    args: ["init", "-input=false", "-backend-config=bucket=${_TF_STATE_BUCKET}"]
+
+  - id: validate
+    name: hashicorp/terraform:1.9.8
+    dir: infra
+    args: ["validate"]
+
+  - id: plan
+    name: hashicorp/terraform:1.9.8
+    dir: infra
+    args: ["plan", "-input=false", "-lock=false"]
+
+options:
+  logging: CLOUD_LOGGING_ONLY
+  env:
+    - TF_IN_AUTOMATION=true
+    - TF_VAR_project_id=$PROJECT_ID
+    - TF_VAR_region=${_REGION}
+    - TF_VAR_prefix=${_PREFIX}
+    - TF_VAR_alert_email=${_ALERT_EMAIL}
+    - TF_VAR_image=${_REGION}-docker.pkg.dev/$PROJECT_ID/${_AR_REPO}/odoo:latest
+
+timeout: 1200s

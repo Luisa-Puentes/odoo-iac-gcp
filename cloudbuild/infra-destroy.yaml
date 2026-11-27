@@ -1,0 +1,24 @@
+# Destrucción manual de toda la infraestructura (para no generar costos).
+# Se lanza desde Consola > Cloud Build > Activadores > odoo-infra-destroy > Ejecutar.
+steps:
+  - id: init
+    name: hashicorp/terraform:1.9.8
+    dir: infra
+    args: ["init", "-input=false", "-backend-config=bucket=${_TF_STATE_BUCKET}"]
+
+  - id: destroy
+    name: hashicorp/terraform:1.9.8
+    dir: infra
+    args: ["destroy", "-input=false", "-auto-approve"]
+
+options:
+  logging: CLOUD_LOGGING_ONLY
+  env:
+    - TF_IN_AUTOMATION=true
+    - TF_VAR_project_id=$PROJECT_ID
+    - TF_VAR_region=${_REGION}
+    - TF_VAR_prefix=${_PREFIX}
+    - TF_VAR_alert_email=${_ALERT_EMAIL}
+    - TF_VAR_image=${_REGION}-docker.pkg.dev/$PROJECT_ID/${_AR_REPO}/odoo:latest
+
+timeout: 3600s
