@@ -38,6 +38,7 @@ locals {
     "cloudresourcemanager.googleapis.com",
     "serviceusage.googleapis.com",
     "storage.googleapis.com",
+    "servicenetworking.googleapis.com",
   ]
 
   cloudbuild_roles = [
@@ -45,6 +46,7 @@ locals {
     "roles/cloudsql.admin",
     "roles/compute.loadBalancerAdmin",
     "roles/compute.networkAdmin",
+    "roles/servicenetworking.networksAdmin",
     "roles/secretmanager.admin",
     "roles/storage.admin",
     "roles/monitoring.editor",

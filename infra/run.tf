@@ -20,6 +20,15 @@ resource "google_cloud_run_v2_service" "odoo" {
       max_instance_count = 2
     }
 
+    # Direct VPC egress: Cloud Run llega a la IP privada de Cloud SQL
+    vpc_access {
+      network_interfaces {
+        network    = google_compute_network.odoo.id
+        subnetwork = google_compute_subnetwork.odoo.id
+      }
+      egress = "PRIVATE_RANGES_ONLY"
+    }
+
     containers {
       image = var.image
 
@@ -38,7 +47,7 @@ resource "google_cloud_run_v2_service" "odoo" {
 
       env {
         name  = "DB_HOST"
-        value = "/cloudsql/${google_sql_database_instance.odoo.connection_name}"
+        value = google_sql_database_instance.odoo.private_ip_address
       }
       env {
         name  = "DB_PORT"
@@ -68,10 +77,6 @@ resource "google_cloud_run_v2_service" "odoo" {
       }
 
       volume_mounts {
-        name       = "cloudsql"
-        mount_path = "/cloudsql"
-      }
-      volume_mounts {
         name       = "filestore"
         mount_path = "/var/lib/odoo"
       }
@@ -84,13 +89,6 @@ resource "google_cloud_run_v2_service" "odoo" {
         tcp_socket {
           port = 8069
         }
-      }
-    }
-
-    volumes {
-      name = "cloudsql"
-      cloud_sql_instance {
-        instances = [google_sql_database_instance.odoo.connection_name]
       }
     }
 
