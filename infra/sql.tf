@@ -24,16 +24,19 @@ resource "google_sql_database_instance" "odoo" {
       enabled = true
     }
 
-    # Odoo se conecta por el conector de Cloud SQL (socket Unix),
-    # no se abren redes autorizadas.
+    # Solo IP privada: la política del proyecto prohíbe IP pública en Cloud SQL
     ip_configuration {
-      ipv4_enabled = true
+      ipv4_enabled                                  = false
+      private_network                               = google_compute_network.odoo.id
+      enable_private_path_for_google_cloud_services = true
     }
 
     insights_config {
       query_insights_enabled = true
     }
   }
+
+  depends_on = [google_service_networking_connection.sql]
 }
 
 # Usuario de Odoo (Odoo no permite usar el usuario "postgres").

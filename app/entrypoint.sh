@@ -2,7 +2,7 @@
 # Arranque de Odoo en Cloud Run.
 # Variables inyectadas por Terraform (Cloud Run + Secret Manager):
 #   PORT                  -> puerto HTTP que asigna Cloud Run (8069)
-#   DB_HOST               -> /cloudsql/<proyecto>:<region>:<instancia> (socket Unix)
+#   DB_HOST               -> IP privada de Cloud SQL (por la VPC)
 #   DB_PORT, DB_USER      -> conexión a Cloud SQL PostgreSQL
 #   DB_PASSWORD           -> secreto (Secret Manager)
 #   ODOO_MASTER_PASSWORD  -> secreto (Secret Manager), clave del gestor de bases de datos
